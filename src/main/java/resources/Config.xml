@@ -1,0 +1,32 @@
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- Database Connection Bean -->
+    <bean id="dbConnection" class="com.demo.DBConnection" scope="singleton">
+        <property name="url" value="jdbc:mysql://localhost:3306/authdb"/>
+        <property name="username" value="root"/>
+        <property name="password" value="password123"/>
+        <property name="driverClass" value="com.mysql.jdbc.Driver"/>
+    </bean>
+
+    <!-- User Service Bean that depends on DBConnection -->
+    <bean id="userService" class="com.demo.UserService">
+        <property name="dbConnection" ref="dbConnection"/>
+    </bean>
+
+    <!-- Login Service Bean -->
+    <bean id="loginService" class="com.demo.LoginService">
+        <property name="dbConnection" ref="dbConnection"/>
+        <property name="maxAttempts" value="3"/>
+        <property name="lockoutDuration" value="15"/>
+    </bean>
+
+    <!-- Authentication Manager Bean -->
+    <bean id="authManager" class="com.demo.AuthenticationManager">
+        <property name="userService" ref="userService"/>
+        <property name="loginService" ref="loginService"/>
+    </bean>
+
+</beans>
